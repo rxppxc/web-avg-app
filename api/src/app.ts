@@ -3,6 +3,7 @@ import 'dotenv/config';
 import { createDatabaseConnection } from './infra/database/mysqlConnection';
 import { DatabaseCatalogRepository } from './infra/repositories/databaseCatalogRepository';
 import { GetCatalogListUseCase } from './usecases/getCatalogListUseCase';
+import { CreateCatalogItemUseCase } from './usecases/createCatalogItemUseCase';
 import { CatalogoController } from './presentation/controllers/catalogoController';
 import catalogoRoutes from './presentation/routes/catalogoRoutes';
 
@@ -22,8 +23,13 @@ async function bootstrap(): Promise<void> {
   const connection = await createDatabaseConnection();
 
   const repository = new DatabaseCatalogRepository(connection);
-  const useCase = new GetCatalogListUseCase(repository);
-  const controller = new CatalogoController(useCase);
+  const getCatalogListUseCase = new GetCatalogListUseCase(repository);
+  const createCatalogItemUseCase = new CreateCatalogItemUseCase(repository);
+
+  const controller = new CatalogoController(
+    getCatalogListUseCase,
+    createCatalogItemUseCase,
+  );
 
   app.use('/api/catalogo', catalogoRoutes(controller));
 

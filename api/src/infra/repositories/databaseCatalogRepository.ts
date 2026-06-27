@@ -1,4 +1,4 @@
-import type { Connection, RowDataPacket } from 'mysql2/promise';
+import type { Connection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import type { CatalogItem } from '../../domain/entities/catalogItem';
 import type { CatalogRepository } from '../../domain/repositories/catalogRepository';
 
@@ -21,5 +21,19 @@ export class DatabaseCatalogRepository implements CatalogRepository {
       console.error('DatabaseCatalogRepository.getAll failed:', error);
       return [];
     }
+  }
+
+  async create(item: Omit<CatalogItem, 'id'>): Promise<CatalogItem> {
+    const [result] = await this.connection.execute<ResultSetHeader>(
+      'INSERT INTO catalog (name, description, price) VALUES (?, ?, ?)',
+      [item.name, item.description, item.price],
+    );
+
+    return {
+      id: result.insertId,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+    };
   }
 }
